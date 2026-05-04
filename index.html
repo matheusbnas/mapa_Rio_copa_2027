@@ -1471,9 +1471,9 @@ const coastalZoneData = [
 
 const activeZones = coastalZoneData;
 const circleZoneDefs = [
-  { id: 'gardenia_azul', label: 'Gardênia Azul', sublabel: 'Zona Oeste · Jacarepaguá', color: '#E8614A', osmId: null, center: [-22.9581, -43.3503], radius: 180, bounds: { south: -22.9598, north: -22.9564, west: -43.3520, east: -43.3486 } },
-  { id: 'vargem_grande', label: 'Vargem Grande', sublabel: 'Zona Oeste', color: '#E8614A', osmId: null, center: [-22.9878, -43.4967], radius: 200, bounds: { south: -22.9896, north: -22.9860, west: -43.4985, east: -43.4949 } },
-  { id: 'gig', label: 'GIG (Aeroporto Internacional do Galeão)', sublabel: 'Ilha do Governador', color: '#E8614A', osmId: null, center: [-22.8105, -43.2496], radius: 350, bounds: { south: -22.8136, north: -22.8074, west: -43.2527, east: -43.2465 } },
+  { id: 'gardenia_azul', label: 'Gardênia Azul', sublabel: 'Zona Oeste · Jacarepaguá', color: '#E8614A', osmId: null, center: [-22.9581, -43.3503], radius: 520, bounds: { south: -22.9598, north: -22.9564, west: -43.3520, east: -43.3486 } },
+  { id: 'vargem_grande', label: 'Vargem Grande', sublabel: 'Zona Oeste', color: '#E8614A', osmId: null, center: [-22.9878, -43.4967], radius: 600, bounds: { south: -22.9896, north: -22.9860, west: -43.4985, east: -43.4949 } },
+  { id: 'gig', label: 'GIG (Aeroporto Internacional do Galeão)', sublabel: 'Ilha do Governador', color: '#E8614A', osmId: null, center: [-22.8105, -43.2496], radius: 900, bounds: { south: -22.8136, north: -22.8074, west: -43.2527, east: -43.2465 } },
 ];
 
 
@@ -1564,8 +1564,11 @@ dividerLines.forEach(line => {
 });
 
 const fitAllBounds = L.latLngBounds([]);
-activeZones.forEach(z => z.coords.forEach(c => fitAllBounds.extend(c)));
-circleZoneDefs.forEach(z => fitAllBounds.extend(z.center));
+Object.values(zoneLayers).forEach(zl => {
+  if (zl.layer && typeof zl.layer.getBounds === 'function') {
+    fitAllBounds.extend(zl.layer.getBounds());
+  }
+});
 if (fitAllBounds.isValid()) {
   rioViewBounds = fitAllBounds.pad(0.04);
   map.fitBounds(rioViewBounds, { padding: [18, 18], maxZoom: 12 });
