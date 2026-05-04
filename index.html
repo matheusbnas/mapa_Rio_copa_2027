@@ -364,8 +364,9 @@
   <div style="padding: 10px 16px;">
     <div class="section-title" style="padding: 0 0 6px;">Tile / Basemap</div>
     <select id="tile-select" style="width:100%;background:#1a2f4a;border:1px solid var(--panel-border);color:var(--text-primary);padding:7px 10px;border-radius:4px;font-size:13px;cursor:pointer;">
-      <option value="osm">OpenStreetMap</option>
-      <option value="carto">CartoDB Dark</option>
+      <option value="positron" selected>Carto · Cinza (Positron)</option>
+      <option value="positron_clean">Carto · Cinza sem rótulos</option>
+      <option value="osm">OpenStreetMap (colorido)</option>
     </select>
   </div>
 </div>
@@ -395,15 +396,18 @@ L.control.zoom({ position: 'bottomright' }).addTo(map);
 let rioViewBounds = null;
 
 const tiles = {
+  positron: L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    attribution: '© OpenStreetMap © CARTO', maxZoom: 20
+  }),
+  positron_clean: L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png', {
+    attribution: '© OpenStreetMap © CARTO', maxZoom: 20
+  }),
   osm: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '© OpenStreetMap contributors', maxZoom: 19
   }),
-  carto: L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-    attribution: '© CartoDB', maxZoom: 19
-  }),
 };
 
-tiles.osm.addTo(map);
+tiles.positron.addTo(map);
 
 document.getElementById('tile-select').addEventListener('change', (e) => {
   Object.values(tiles).forEach(t => map.removeLayer(t));
@@ -1544,23 +1548,6 @@ circleZoneDefs.forEach(z => {
 
   zoneLayers[z.id] = { layer: circ, active: true, data: z };
   circ.addTo(map);
-});
-
-// Faixas divisórias cinza atravessando o município
-const dividerLines = [
-  [[-23.006, -43.443], [-22.994, -43.395], [-22.982, -43.340], [-22.970, -43.290], [-22.957, -43.238], [-22.940, -43.188], [-22.920, -43.160]],
-  [[-23.018, -43.430], [-23.004, -43.380], [-22.990, -43.325], [-22.975, -43.270], [-22.958, -43.220], [-22.938, -43.175]],
-  [[-22.998, -43.450], [-22.988, -43.400], [-22.975, -43.350], [-22.961, -43.300], [-22.948, -43.248], [-22.932, -43.198], [-22.912, -43.168]],
-];
-
-dividerLines.forEach(line => {
-  L.polyline(line, {
-    color: '#A0A7B3',
-    weight: 2,
-    opacity: 0.75,
-    dashArray: '10, 8',
-    interactive: false,
-  }).addTo(map);
 });
 
 const fitAllBounds = L.latLngBounds([]);
